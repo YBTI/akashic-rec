@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Logo from './Logo';
+import FeedbackButton from './FeedbackButton';
 import { createClient } from '@/lib/supabase/server';
 
 export default async function Header() {
@@ -17,6 +18,7 @@ export default async function Header() {
       <div className="wrap">
         <Link href="/"><Logo /></Link>
         <nav className="hd-nav">
+          <FeedbackButton />
           {user ? (
             <Link href="/me" aria-label="マイページ">
               {avatar ? <img className="avatar" src={avatar} alt="" referrerPolicy="no-referrer" /> : <span className="avatar">{name.charAt(0) || '・'}</span>}
