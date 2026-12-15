@@ -29,6 +29,7 @@ export async function POST(req: Request) {
       },
       onFinish: ({ finishReason, usage }) =>
         console.log(`[interview] finish ${Date.now() - t0}ms reason=${finishReason} usage=${JSON.stringify(usage)}`),
+      onAbort: () => console.error(`[interview] aborted (timeout) after ${Date.now() - t0}ms, first chunk: ${first ? 'yes' : 'none'}`),
       onError: ({ error }) => console.error(`[interview] AI error after ${Date.now() - t0}ms:`, error),
     });
     return result.toTextStreamResponse();
