@@ -9,7 +9,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
   const supabase = await createClient();
   let q = supabase
     .from('posts')
-    .select('id, title, target, mode, cover_path, published_at, author:profiles(display_name, avatar_url)')
+    .select('id, title, target, mode, visibility, cover_path, published_at, author:profiles(display_name, avatar_url)')
     .eq('status', 'published')
     .order('published_at', { ascending: false })
     .limit(50);

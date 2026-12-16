@@ -210,3 +210,16 @@ label.f{display:block;font-size:13px;font-weight:700;margin:18px 0 6px}
 .pf-check input{width:18px;height:18px;accent-color:var(--accent)}
 .pf-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
 .pf-actions .err,.pf-actions .note{padding:0;font-size:13px}
+
+/* visibility & follows */
+.gate{padding:56px 0 40px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.gate h1{margin:8px 0 0;font-size:20px;line-height:1.5}
+.gate .sub{margin:0 0 8px}
+.follow{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.follow .err{margin:0}
+.fm h3{font-size:14px;margin:20px 0 4px;display:flex;align-items:center;gap:8px}
+.fm > .err:empty{display:none}
+.fm-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.fm-person{display:inline-flex;align-items:center;gap:8px;min-width:0;color:var(--ink)!important;font-size:14px!important}
+.fm-person strong{font-family:var(--sans);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm .row .t{display:flex;align-items:center;gap:10px}

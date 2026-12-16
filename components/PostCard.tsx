@@ -1,11 +1,12 @@
 import Link from 'next/link';
-import { formatDate, imageUrl } from '@/lib/types';
+import { VISIBILITY_LABELS, formatDate, imageUrl, isVisibility } from '@/lib/types';
 
 export type PostListItem = {
   id: string;
   title: string;
   target: string;
   mode: string;
+  visibility?: string;
   cover_path: string | null;
   published_at: string | null;
   author: { display_name: string | null; avatar_url: string | null } | null;
@@ -23,6 +24,7 @@ export default function PostCard({ p }: { p: PostListItem }) {
           {name}
           <span>{formatDate(p.published_at)}</span>
           {p.mode === 'interview' && <span className="badge">インタビュー</span>}
+          {isVisibility(p.visibility) && p.visibility !== 'public' && <span className="badge">{VISIBILITY_LABELS[p.visibility]}</span>}
         </div>
       </div>
       {p.cover_path && <span className="thumb"><img src={imageUrl(p.cover_path)} alt="" loading="lazy" /></span>}

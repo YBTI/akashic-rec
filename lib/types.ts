@@ -42,3 +42,16 @@ export function formatDate(iso?: string | null) {
   if (!iso) return '';
   return new Date(iso).toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
 }
+
+export const VISIBILITIES = ['public', 'members', 'followers'] as const;
+export type Visibility = (typeof VISIBILITIES)[number];
+export const VISIBILITY_LABELS: Record<Visibility, string> = {
+  public: '全体公開',
+  members: 'ログインした人のみ',
+  followers: 'フォロワーのみ',
+};
+export function isVisibility(v: unknown): v is Visibility {
+  return typeof v === 'string' && (VISIBILITIES as readonly string[]).includes(v);
+}
+
+export type FollowState = 'none' | 'pending' | 'approved';
