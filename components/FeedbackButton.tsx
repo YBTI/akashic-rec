@@ -47,29 +47,29 @@ export default function FeedbackButton() {
   return (
     <>
       <button type="button" className="btn sm ghost" onClick={open}>フィードバック</button>
-      <dialog ref={dialogRef} className="fb" aria-labelledby="fb-title" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <dialog ref={dialogRef} className="fbk" aria-labelledby="fbk-title" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
         {state === 'done' ? (
-          <div className="fb-body">
-            <h2 id="fb-title">ありがとうございます</h2>
-            <p className="fb-note">いただいた内容は改善に役立てます。</p>
-            <div className="fb-actions"><button type="button" className="btn dark" onClick={close}>閉じる</button></div>
+          <div className="fbk-body">
+            <h2 id="fbk-title">ありがとうございます</h2>
+            <p className="fbk-note">いただいた内容は改善に役立てます。</p>
+            <div className="fbk-actions"><button type="button" className="btn dark" onClick={close}>閉じる</button></div>
           </div>
         ) : (
-          <form className="fb-body" onSubmit={submit}>
-            <h2 id="fb-title">フィードバックを送る</h2>
-            <p className="fb-note">テスト中です。不具合や「こうだったらいいのに」を気軽にお寄せください。今開いているページの情報も一緒に送られます。</p>
-            <div className="fb-cats" role="radiogroup" aria-label="種類">
+          <form className="fbk-body" onSubmit={submit}>
+            <h2 id="fbk-title">フィードバックを送る</h2>
+            <p className="fbk-note">テスト中です。不具合や「こうだったらいいのに」を気軽にお寄せください。今開いているページの情報も一緒に送られます。</p>
+            <div className="fbk-cats" role="radiogroup" aria-label="種類">
               {CATEGORIES.map((c) => (
                 <label key={c} className="chip" aria-current={category === c}>
-                  <input className="sr" type="radio" name="fb-cat" value={c} checked={category === c} onChange={() => setCategory(c)} />
+                  <input className="sr" type="radio" name="fbk-cat" value={c} checked={category === c} onChange={() => setCategory(c)} />
                   {c}
                 </label>
               ))}
             </div>
-            <label className="sr" htmlFor="fb-msg">内容</label>
+            <label className="sr" htmlFor="fbk-msg">内容</label>
             <textarea
-              id="fb-msg"
-              className="fb-text"
+              id="fbk-msg"
+              className="fbk-text"
               rows={6}
               maxLength={MAX}
               required
@@ -77,9 +77,9 @@ export default function FeedbackButton() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
             />
-            <div className="fb-count">{message.length} / {MAX}</div>
-            {state === 'error' && <p className="fb-err" role="alert">送信できませんでした。時間をおいてもう一度お試しください。</p>}
-            <div className="fb-actions">
+            <div className="fbk-count">{message.length} / {MAX}</div>
+            {state === 'error' && <p className="fbk-err" role="alert">送信できませんでした。時間をおいてもう一度お試しください。</p>}
+            <div className="fbk-actions">
               <button type="button" className="btn ghost" onClick={close}>やめる</button>
               <button type="submit" className="btn primary" disabled={!message.trim() || state === 'sending'}>
                 {state === 'sending' ? '送信中…' : '送信する'}
