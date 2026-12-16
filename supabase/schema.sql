@@ -6,7 +6,7 @@
 -- ---------- プロフィール ----------
 create table if not exists public.profiles (
   id uuid primary key references auth.users on delete cascade,
-  display_name text,
+  display_name text check (display_name is null or char_length(display_name) <= 20),
   avatar_url text,
   created_at timestamptz not null default now()
 );
@@ -18,10 +18,8 @@ create policy "users update own profile" on public.profiles for update using (au
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, display_name, avatar_url)
-  values (new.id,
-          coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name'),
-          new.raw_user_meta_data->>'avatar_url')
+  -- Googleの名前・写真は公開ページに出さないためコピーしない(表示名はマイページで本人が決める)
+  insert into public.profiles (id) values (new.id)
   on conflict (id) do nothing;
   return new;
 end $$;

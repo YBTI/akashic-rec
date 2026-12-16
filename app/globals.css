@@ -203,3 +203,10 @@ label.f{display:block;font-size:13px;font-weight:700;margin:18px 0 6px}
 .fb-err{margin:8px 0 0;color:var(--rec);font-size:13px}
 .fb-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 @media (max-width:420px){.hd .btn.sm.ghost{padding:0 10px;font-size:12px}}
+
+/* form hints & profile */
+.hint{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+.pf-check{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;min-height:36px;cursor:pointer}
+.pf-check input{width:18px;height:18px;accent-color:var(--accent)}
+.pf-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+.pf-actions .err,.pf-actions .note{padding:0;font-size:13px}

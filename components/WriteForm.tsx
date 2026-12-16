@@ -34,7 +34,8 @@ export default function WriteForm() {
       <h1>新しい記録を始める</h1>
       <p className="sub">記録のタイトルと対象を決めましょう。タイトルはあとから変更できます。</p>
       <label className="f" htmlFor="w-title">タイトル</label>
-      <input className="in" id="w-title" maxLength={80} placeholder="記録のタイトル" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <input className="in" id="w-title" maxLength={80} aria-describedby="w-title-hint" placeholder="例:受験に落ちた日に聞いた御言葉" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <p className="hint" id="w-title-hint">いちばん伝えたい出来事を、具体的な言葉で入れてください。インタビューでは、このタイトルの出来事について質問します。</p>
       <label className="f" htmlFor="w-target">対象</label>
       <select className="sel" id="w-target" value={target} onChange={(e) => setTarget(e.target.value as Target)}>
         {TARGETS.map((t) => <option key={t}>{t}</option>)}

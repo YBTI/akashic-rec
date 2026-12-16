@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import DeletePostButton from '@/components/DeletePostButton';
+import ProfileForm from '@/components/ProfileForm';
 import { createClient } from '@/lib/supabase/server';
 import { formatDate } from '@/lib/types';
 
@@ -11,7 +12,7 @@ export default async function MePage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login?next=/me');
   const [{ data: profile }, { data: posts }] = await Promise.all([
-    supabase.from('profiles').select('display_name').eq('id', user.id).maybeSingle(),
+    supabase.from('profiles').select('display_name, avatar_url').eq('id', user.id).maybeSingle(),
     supabase.from('posts').select('id, title, target, mode, status, updated_at, published_at').eq('author_id', user.id).order('updated_at', { ascending: false }),
   ]);
   const drafts = (posts ?? []).filter((p) => p.status === 'draft');
@@ -20,7 +21,15 @@ export default async function MePage() {
   return (
     <div className="page">
       <h1>マイページ</h1>
-      <p className="sub">{profile?.display_name}</p>
+      <p className="sub">{profile?.display_name || '表示名が未設定です'}</p>
+
+      <h2 className="sec-h">プロフィール</h2>
+      <ProfileForm
+        userId={user.id}
+        initialName={profile?.display_name ?? ''}
+        showingPhoto={!!profile?.avatar_url}
+        googlePhoto={(user.user_metadata?.avatar_url as string | undefined) ?? null}
+      />
 
       <h2 className="sec-h"><span className="dot blink" aria-hidden="true" />記録中の下書き</h2>
       {drafts.length ? drafts.map((d) => (
