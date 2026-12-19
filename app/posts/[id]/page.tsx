@@ -6,7 +6,7 @@ import Inline from '@/components/Inline';
 import DeletePostButton from '@/components/DeletePostButton';
 import FollowButton from '@/components/FollowButton';
 import { createClient } from '@/lib/supabase/server';
-import { VISIBILITY_LABELS, formatDate, imageUrl, isVisibility, normBlocks, type FollowState, type Visibility } from '@/lib/types';
+import { VISIBILITY_LABELS, formatDate, imageUrl, isVisibility, normBlocks, normKeywords, normRelated, type FollowState, type Visibility } from '@/lib/types';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -19,7 +19,7 @@ async function load(id: string) {
   if (!UUID.test(id)) return { post: null, uid, supabase };
   const { data } = await supabase
     .from('posts')
-    .select('id, title, target, lead, blocks, cover_path, toc, mode, status, visibility, author_id, published_at, author:profiles(display_name, avatar_url)')
+    .select('id, title, target, related_targets, keywords, lead, blocks, cover_path, toc, mode, status, visibility, author_id, published_at, author:profiles(display_name, avatar_url)')
     .eq('id', id)
     .maybeSingle();
   return { post: data as any, uid, supabase };
@@ -95,6 +95,7 @@ export default async function PostPage({ params }: Props) {
       {post.cover_path && <figure className="cover"><img src={imageUrl(post.cover_path)} alt="" /></figure>}
       <div className="meta">
         <span className="tag">{post.target}</span>
+        {normRelated(post.related_targets, post.target).map((t) => <span key={t} className="tag rel">関連:{t}</span>)}
         {post.mode === 'interview' && <span className="badge">インタビューで作成</span>}
         {post.status !== 'published' && <span className="badge">下書き</span>}
         {vis !== 'public' && <span className="badge">{VISIBILITY_LABELS[vis]}</span>}
@@ -106,6 +107,7 @@ export default async function PostPage({ params }: Props) {
         <span>{formatDate(post.published_at)}</span>
         {!mine && uid && <FollowButton authorId={post.author_id} uid={uid} initial={follow} next={`/posts/${post.id}`} />}
       </div>
+      {normKeywords(post.keywords).length > 0 && <p className="kws">{normKeywords(post.keywords).map((k) => '#' + k).join('  ')}</p>}
       {post.lead && <p className="lead"><Inline text={post.lead} /></p>}
       {post.toc && <Toc blocks={blocks} />}
       <ArticleBody blocks={blocks} />

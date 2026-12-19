@@ -55,3 +55,22 @@ export function isVisibility(v: unknown): v is Visibility {
 }
 
 export type FollowState = 'none' | 'pending' | 'approved';
+
+/** 関連ジャンル:メインジャンル以外のジャンルだけを、決まった順で返す */
+export function normRelated(raw: unknown, main: string): Target[] {
+  const set = new Set(Array.isArray(raw) ? raw : []);
+  return TARGETS.filter((t) => t !== main && set.has(t));
+}
+
+export const MAX_KEYWORDS = 8;
+/** キーワード:前後の空白・記号を除き、重複をなくして最大8つ(各20文字まで) */
+export function normKeywords(raw: unknown): string[] {
+  const list = Array.isArray(raw) ? raw : typeof raw === 'string' ? raw.split(/[、,，\s]+/) : [];
+  const out: string[] = [];
+  for (const v of list) {
+    const k = String(v ?? '').replace(/^[#＃]+/, '').trim().slice(0, 20);
+    if (k && !out.includes(k)) out.push(k);
+    if (out.length >= MAX_KEYWORDS) break;
+  }
+  return out;
+}

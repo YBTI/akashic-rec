@@ -45,6 +45,7 @@ export function articlePrompt(title: string, target: Target, transcript: string)
 - 記事の題名は人名ではないので、本文で題名を人物のように扱わない。${targetNote(target)}
 - 自然で正しい日本語で書く。
 - lead は記事冒頭の導入文(2〜3文)。blocks は質問(q)と回答(a)の組。
+- keywords は、この記録の出来事や気持ちを表す短い言葉を3〜6個(各10文字以内の名詞。例:受験、病気、家族、祈り、感謝)。語られていない言葉や、神様・聖霊様・御心・先生などの対象名そのものは入れない。
 
 記事の題名:「${title}」
 対象:${target}

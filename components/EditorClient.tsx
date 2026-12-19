@@ -3,12 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { BLOCK_LABELS, TARGETS, VISIBILITIES, VISIBILITY_LABELS, imageUrl, type Block, type Target, type Visibility } from '@/lib/types';
+import { BLOCK_LABELS, VISIBILITIES, VISIBILITY_LABELS, imageUrl, normKeywords, normRelated, type Block, type Target, type Visibility } from '@/lib/types';
+import GenrePicker from './GenrePicker';
 
 type Doc = {
   id: string; title: string; target: Target; lead: string; blocks: Block[];
   cover_path: string | null; toc: boolean; mode: string; status: string; published_at: string | null;
-  visibility: Visibility;
+  visibility: Visibility; related: Target[]; kw: string;
 };
 type Sel = { key: 'lead' | number; s: number; e: number };
 type TextKind = keyof typeof BLOCK_LABELS;
@@ -51,7 +52,8 @@ export default function EditorClient({ initial, uid }: { initial: Doc; uid: stri
 
   const persist = useCallback(async (d: Doc, extra: Record<string, unknown> = {}) => {
     const { error } = await supabase.from('posts').update({
-      title: d.title, target: d.target, lead: d.lead, blocks: d.blocks, cover_path: d.cover_path, toc: d.toc, visibility: d.visibility, ...extra,
+      title: d.title, target: d.target, related_targets: normRelated(d.related, d.target), keywords: normKeywords(d.kw),
+      lead: d.lead, blocks: d.blocks, cover_path: d.cover_path, toc: d.toc, visibility: d.visibility, ...extra,
     }).eq('id', d.id);
     return !error;
   }, [supabase]);
@@ -197,17 +199,20 @@ export default function EditorClient({ initial, uid }: { initial: Doc; uid: stri
       <textarea className="bare auto t-title" rows={1} maxLength={80} aria-label="タイトル" placeholder="記事タイトル"
         value={doc.title} onChange={(e) => update({ title: e.target.value })} />
       <div className="opts">
-        <label className="toggle">対象
-          <select className="sel" value={doc.target} onChange={(e) => update({ target: e.target.value as Target })}>
-            {TARGETS.map((t) => <option key={t}>{t}</option>)}
-          </select>
-        </label>
         <label className="toggle">公開範囲
           <select className="sel" value={doc.visibility} onChange={(e) => update({ visibility: e.target.value as Visibility })}>
             {VISIBILITIES.map((v) => <option key={v} value={v}>{VISIBILITY_LABELS[v]}</option>)}
           </select>
         </label>
         <label className="toggle"><input type="checkbox" checked={doc.toc} onChange={(e) => update({ toc: e.target.checked })} />目次を表示する</label>
+      </div>
+      <div className="ed-meta">
+        <GenrePicker idPrefix="e" target={doc.target} related={doc.related}
+          onTarget={(t) => update({ target: t })} onRelated={(r) => update({ related: r })} />
+        <label className="f" htmlFor="e-kw">キーワード</label>
+        <input className="in" id="e-kw" aria-describedby="e-kw-hint" placeholder="例:受験、祈り、家族" value={doc.kw}
+          onChange={(e) => update({ kw: e.target.value })} />
+        <p className="hint" id="e-kw-hint">読点(、)かスペースで区切って、最大8つまで。記録マップで、同じキーワードの記録とつながります。インタビューで作った記録には、AIが付けたキーワードが入っています。</p>
       </div>
       <textarea className="bare auto t-lead" rows={1} aria-label="導入文" placeholder="導入文(任意)" data-lead
         value={doc.lead} onChange={(e) => update({ lead: e.target.value })} onSelect={track('lead')} />

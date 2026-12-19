@@ -3,12 +3,14 @@ import { z } from 'zod';
 import { articleModel, fastProviderOptions } from '@/lib/ai';
 import { guardAiRequest, json } from '@/lib/guard';
 import { articlePrompt } from '@/lib/prompts';
+import { normKeywords } from '@/lib/types';
 
 export const maxDuration = 120;
 
 const schema = z.object({
   lead: z.string(),
   blocks: z.array(z.object({ q: z.string(), a: z.string() })),
+  keywords: z.array(z.string()),
 });
 
 export async function POST(req: Request) {
@@ -32,7 +34,7 @@ export async function POST(req: Request) {
       maxOutputTokens: 4000,
       providerOptions: fastProviderOptions,
     });
-    return json(object);
+    return json({ ...object, keywords: normKeywords(object.keywords) });
   } catch (e) {
     console.error('[article] AI error:', e);
     return json({ error: '記事にまとめられませんでした。もう一度お試しください。' }, 500);

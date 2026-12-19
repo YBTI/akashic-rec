@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Logo from './Logo';
 import { createClient } from '@/lib/supabase/client';
-import { MAX_QUESTIONS, type Target, type Turn } from '@/lib/types';
+import { MAX_QUESTIONS, type Target, type Turn, normKeywords } from '@/lib/types';
 
 const MicIcon = ({ s = 20 }: { s?: number }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -160,7 +160,7 @@ export default function InterviewClient({ postId, title, target, initialTurns }:
         ...(b.q ? [{ t: 'q', text: b.q }] : []),
         ...(b.a ? [{ t: 'p', text: b.a }] : []),
       ]);
-      const { error } = await supabase.from('posts').update({ lead: j.lead || '', blocks: blocks.length ? blocks : [{ t: 'p', text: '' }] }).eq('id', postId);
+      const { error } = await supabase.from('posts').update({ lead: j.lead || '', blocks: blocks.length ? blocks : [{ t: 'p', text: '' }], keywords: normKeywords(j.keywords) }).eq('id', postId);
       if (error) throw new Error('記事を保存できませんでした。');
       router.push(`/editor/${postId}`);
     } catch (e: any) {

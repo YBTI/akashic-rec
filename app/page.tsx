@@ -1,21 +1,39 @@
 import Link from 'next/link';
-import PostCard, { type PostListItem } from '@/components/PostCard';
+import RecordMap from '@/components/RecordMap';
+import { TARGET_TO_GENRE } from '@/components/map/geometry';
+import type { MapPost } from '@/components/map/engine';
 import { createClient } from '@/lib/supabase/server';
-import { TARGETS, isTarget } from '@/lib/types';
+import { normKeywords, normRelated } from '@/lib/types';
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ target?: string }> }) {
-  const { target } = await searchParams;
-  const current = isTarget(target) ? target : null;
+// 記録マップに載せる記録の上限(新しい順)
+const MAP_LIMIT = 2000;
+
+type Row = {
+  id: string; title: string; target: string; related_targets: string[] | null; keywords: string[] | null;
+  published_at: string | null; author_id: string; author: { display_name: string | null } | null;
+};
+
+export default async function Home() {
   const supabase = await createClient();
-  let q = supabase
+  // 公開範囲(ログインした人のみ・フォロワーのみ)は Supabase の閲覧ルールで、見られる記録だけが返る
+  const { data, error } = await supabase
     .from('posts')
-    .select('id, title, target, mode, visibility, cover_path, published_at, author:profiles(display_name, avatar_url)')
+    .select('id, title, target, related_targets, keywords, published_at, author_id, author:profiles(display_name)')
     .eq('status', 'published')
     .order('published_at', { ascending: false })
-    .limit(50);
-  if (current) q = q.eq('target', current);
-  const { data, error } = await q;
-  const posts = (data ?? []) as unknown as PostListItem[];
+    .limit(MAP_LIMIT);
+  const posts: MapPost[] = ((data ?? []) as unknown as Row[])
+    .filter((r) => TARGET_TO_GENRE[r.target])
+    .map((r) => ({
+      id: r.id,
+      title: r.title || '(無題)',
+      g: TARGET_TO_GENRE[r.target],
+      rel: normRelated(r.related_targets, r.target).map((t) => TARGET_TO_GENRE[t]),
+      kws: normKeywords(r.keywords),
+      author: r.author?.display_name || '名前非公開のユーザー',
+      authorId: r.author_id,
+      date: r.published_at ?? '',
+    }));
 
   return (
     <>
@@ -23,22 +41,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         <h1 className="tagline">あの人がいた証を、<br />ここに刻む。</h1>
         <p className="intro">Akashic REC(アカシックレコード)は、あなたを救ってくれた存在との経験を、インタビュー形式で記録して残す場所です。</p>
       </section>
-      <nav className="chips" aria-label="対象で絞り込む">
-        <Link className="chip" href="/" aria-current={current === null}>すべて</Link>
-        {TARGETS.map((t) => (
-          <Link key={t} className="chip" href={`/?target=${encodeURIComponent(t)}`} aria-current={current === t}>{t}</Link>
-        ))}
-      </nav>
-      {error && <p className="note">記録を読み込めませんでした。時間をおいて再読み込みしてください。</p>}
-      {!error && posts.length === 0 ? (
-        <div className="empty">
-          <p>{current ? 'この対象の記録はまだありません。' : 'まだ記録がありません。最初の証を刻みましょう。'}</p>
-          <Link className="btn primary" href="/write">記録を始める</Link>
-        </div>
-      ) : (
-        posts.map((p) => <PostCard key={p.id} p={p} />)
-      )}
-      <div style={{ height: 100 }} />
+      {error ? <p className="note">記録を読み込めませんでした。時間をおいて再読み込みしてください。</p> : <RecordMap posts={posts} />}
       <Link className="btn primary fab" href="/write">書く</Link>
     </>
   );
